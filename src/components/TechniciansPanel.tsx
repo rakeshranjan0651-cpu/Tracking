@@ -8,6 +8,7 @@ import {
   Target,
   Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import {
   computeRecordStatus,
@@ -35,6 +36,12 @@ interface TechniciansPanelProps {
   ) => Promise<void>;
   onEditCustomer: (record: ServiceRecord) => void;
   onDeleteCustomer: (record: ServiceRecord) => Promise<void>;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
 }
 
 export function TechniciansPanel({
@@ -137,61 +144,80 @@ export function TechniciansPanel({
     <div className="space-y-6">
       {/* Top KPI Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Active Technicians</span>
-            <Users className="w-3.5 h-3.5 text-slate-400" />
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-start justify-between gap-3">
+          <div>
+            <div className="text-xs font-medium text-slate-500">
+              Active Technicians
+            </div>
+            <div className="font-display text-3xl font-bold text-slate-900 font-mono-tabular mt-1.5">
+              {summaryTotals.techCount}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              Tracked by name &amp; targets
+            </div>
           </div>
-          <div className="font-display text-2xl font-bold text-slate-900 font-mono-tabular">
-            {summaryTotals.techCount}
-          </div>
-          <div className="text-xs text-slate-500">
-            Tracked by name &amp; targets
-          </div>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Calls Done ({formatDisplayDate(selectedDate)})</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-          </div>
-          <div className="font-display text-2xl font-bold text-emerald-700 font-mono-tabular">
-            {summaryTotals.totalDoneToday}
-          </div>
-          <div className="text-xs text-slate-500 font-mono-tabular">
-            Combined daily target: {summaryTotals.totalDailyTarget}
+          <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+            <Users className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Daily Target Remaining</span>
-            <Target className="w-3.5 h-3.5 text-amber-600" />
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-start justify-between gap-3">
+          <div>
+            <div className="text-xs font-medium text-slate-500">
+              Done on {formatDisplayDate(selectedDate)}
+            </div>
+            <div className="font-display text-3xl font-bold text-emerald-700 font-mono-tabular mt-1.5">
+              {summaryTotals.totalDoneToday}
+            </div>
+            <div className="text-xs text-slate-500 font-mono-tabular mt-1">
+              Daily target: {summaryTotals.totalDailyTarget}
+            </div>
           </div>
-          <div className="font-display text-2xl font-bold text-amber-700 font-mono-tabular">
-            {Math.max(0, summaryTotals.totalDailyTarget - summaryTotals.totalDoneToday)}
-          </div>
-          <div className="text-xs text-slate-500">
-            Across all technician daily targets
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Assigned Calls Left</span>
-            <Clock className="w-3.5 h-3.5 text-rose-600" />
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-start justify-between gap-3">
+          <div>
+            <div className="text-xs font-medium text-slate-500">
+              Daily Target Left
+            </div>
+            <div className="font-display text-3xl font-bold text-amber-700 font-mono-tabular mt-1.5">
+              {Math.max(
+                0,
+                summaryTotals.totalDailyTarget - summaryTotals.totalDoneToday
+              )}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              Remaining for selected date
+            </div>
           </div>
-          <div className="font-display text-2xl font-bold text-rose-700 font-mono-tabular">
-            {summaryTotals.totalAssignedLeft}
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+            <Target className="w-4 h-4" />
           </div>
-          <div className="text-xs text-slate-500">
-            Pending 2025 &amp; 2026 customer calls
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-start justify-between gap-3">
+          <div>
+            <div className="text-xs font-medium text-slate-500">
+              Assigned Calls Left
+            </div>
+            <div className="font-display text-3xl font-bold text-rose-700 font-mono-tabular mt-1.5">
+              {summaryTotals.totalAssignedLeft}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              Pending 2025 &amp; 2026 calls
+            </div>
+          </div>
+          <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
+            <Clock className="w-4 h-4" />
           </div>
         </div>
       </div>
 
       {/* Controls Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -200,8 +226,18 @@ export function TechniciansPanel({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search technician by name or phone..."
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-700"
+              className="w-full pl-9 pr-8 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-700"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                aria-label="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-2 text-xs text-slate-600">
@@ -218,7 +254,7 @@ export function TechniciansPanel({
         <button
           type="button"
           onClick={() => onAddTarget('')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0B1220] rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Technician Target
@@ -226,14 +262,14 @@ export function TechniciansPanel({
       </div>
 
       {/* Technician Target & Call Ledger */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
               Technician Targets &amp; Call Progress
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Select any technician row to inspect customer details, modify targets, or update service calls
+              Click any technician row to inspect customer details, modify targets, or update service calls
             </p>
           </div>
         </div>
@@ -249,7 +285,7 @@ export function TechniciansPanel({
             <button
               type="button"
               onClick={() => onAddTarget('')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0B1220] rounded-lg hover:bg-slate-800"
             >
               <Plus className="w-3.5 h-3.5" />
               Add First Technician Target
@@ -259,62 +295,105 @@ export function TechniciansPanel({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500">
-                  <th className="py-3 px-4">Technician</th>
-                  <th className="py-3 px-4">Today ({formatDisplayDate(selectedDate)})</th>
-                  <th className="py-3 px-4">Cycle Target Progress</th>
-                  <th className="py-3 px-4">Assigned Customer Calls</th>
-                  <th className="py-3 px-4 text-right">Modify / Delete</th>
+                <tr className="bg-slate-50/90 border-b border-slate-200 text-slate-600 font-semibold">
+                  <th className="py-3.5 px-4">Technician</th>
+                  <th className="py-3.5 px-4">Today ({formatDisplayDate(selectedDate)})</th>
+                  <th className="py-3.5 px-4">Cycle Target Meter</th>
+                  <th className="py-3.5 px-4">Assigned Customer Calls</th>
+                  <th className="py-3.5 px-4 text-right">Modify / Delete</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredTechs.map((t) => {
                   const isSelected = activeTech?.key === t.key;
                   const isUnassigned = t.key === '__unassigned__';
+                  const dailyPct =
+                    t.dailyTarget > 0
+                      ? Math.min(100, Math.round((t.callsDoneToday / t.dailyTarget) * 100))
+                      : 0;
+                  const cyclePct =
+                    t.cycleTarget > 0
+                      ? Math.min(100, Math.round((t.callsDoneTotal / t.cycleTarget) * 100))
+                      : 0;
+
                   return (
                     <tr
                       key={t.key}
                       onClick={() => setSelectedTechKey(t.key)}
                       className={`cursor-pointer transition-colors ${
-                        isSelected ? 'bg-sky-50/60' : 'hover:bg-slate-50/70'
+                        isSelected ? 'bg-sky-50/70' : 'hover:bg-slate-50/80'
                       }`}
                     >
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-900">
-                          {t.technicianName}
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-8 h-8 rounded-lg font-display font-semibold text-[11px] flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? 'bg-[#0B1220] text-white'
+                                : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {getInitials(t.technicianName)}
+                          </div>
+                          <div>
+                            <div className="font-semibold text-slate-900">
+                              {t.technicianName}
+                            </div>
+                            <div className="text-slate-500 mt-0.5 flex items-center gap-1.5">
+                              <span className="font-mono-tabular">
+                                {t.assignedCustomers} customers
+                              </span>
+                              {t.phone && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="font-mono-tabular">{t.phone}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-slate-500 mt-0.5 flex items-center gap-1.5">
-                          <span className="font-mono-tabular">
-                            {t.assignedCustomers} customers
-                          </span>
-                          {t.phone && (
+                      </td>
+
+                      <td className="py-3.5 px-4 font-mono-tabular">
+                        <div className="space-y-1.5 min-w-[140px]">
+                          <div className="font-semibold text-emerald-700">
+                            {t.callsDoneToday} done
+                            {t.dailyTarget > 0 ? ` / ${t.dailyTarget} target` : ''}
+                          </div>
+                          {t.dailyTarget > 0 ? (
                             <>
-                              <span aria-hidden="true">·</span>
-                              <span className="font-mono-tabular">{t.phone}</span>
+                              <div className="h-1.5 w-32 bg-slate-100 rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-emerald-600 rounded-full"
+                                  style={{ width: `${dailyPct}%` }}
+                                />
+                              </div>
+                              <div className="text-[11px] text-slate-500">
+                                {t.dailyTargetLeft} left today
+                              </div>
                             </>
+                          ) : (
+                            <div className="text-[11px] text-slate-400">
+                              No daily target set
+                            </div>
                           )}
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 font-mono-tabular">
-                        <div className="font-semibold text-emerald-700">
-                          {t.callsDoneToday} done today
-                        </div>
-                        <div className="text-slate-500 mt-0.5">
-                          {t.dailyTarget > 0
-                            ? `Target ${t.dailyTarget} · ${t.dailyTargetLeft} left`
-                            : 'No daily target set'}
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-4 font-mono-tabular">
+                      <td className="py-3.5 px-4 font-mono-tabular">
                         {t.cycleTarget > 0 ? (
-                          <div>
+                          <div className="space-y-1.5 min-w-[140px]">
                             <div className="font-semibold text-slate-900">
                               {t.callsDoneTotal} / {t.cycleTarget} done
                             </div>
+                            <div className="h-1.5 w-32 bg-slate-100 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-sky-600 rounded-full"
+                                style={{ width: `${cyclePct}%` }}
+                              />
+                            </div>
                             <div
-                              className={`mt-0.5 ${
+                              className={`text-[11px] ${
                                 t.cycleTargetLeft > 0
                                   ? 'text-amber-700'
                                   : 'text-emerald-700'
@@ -328,7 +407,7 @@ export function TechniciansPanel({
                         )}
                       </td>
 
-                      <td className="py-3 px-4 font-mono-tabular">
+                      <td className="py-3.5 px-4 font-mono-tabular">
                         <div className="font-medium text-slate-900">
                           {t.callsDoneTotal} done ·{' '}
                           <span
@@ -347,7 +426,7 @@ export function TechniciansPanel({
                       </td>
 
                       <td
-                        className="py-3 px-4 text-right"
+                        className="py-3.5 px-4 text-right"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {isUnassigned ? (
@@ -357,7 +436,7 @@ export function TechniciansPanel({
                             <button
                               type="button"
                               onClick={() => onEditTarget(t.targetDoc!)}
-                              className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
                               aria-label={`Modify target for ${t.technicianName}`}
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -369,7 +448,7 @@ export function TechniciansPanel({
                                   await onDeleteTarget(t.targetDoc!.id);
                                   setConfirmDeleteTargetId(null);
                                 }}
-                                className="px-2 py-1 text-[11px] font-medium text-white bg-rose-700 rounded hover:bg-rose-800"
+                                className="px-2.5 py-1 text-[11px] font-medium text-white bg-rose-700 rounded-lg hover:bg-rose-800"
                               >
                                 Confirm
                               </button>
@@ -379,7 +458,7 @@ export function TechniciansPanel({
                                 onClick={() =>
                                   setConfirmDeleteTargetId(t.targetDoc!.id)
                                 }
-                                className="p-1.5 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50"
+                                className="p-2 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50"
                                 aria-label={`Delete target for ${t.technicianName}`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -390,7 +469,7 @@ export function TechniciansPanel({
                           <button
                             type="button"
                             onClick={() => onAddTarget(t.technicianName)}
-                            className="px-2.5 py-1 text-[11px] font-medium text-sky-700 border border-sky-200 bg-sky-50 rounded hover:bg-sky-100"
+                            className="px-3 py-1 text-[11px] font-medium text-sky-700 border border-sky-200 bg-sky-50 rounded-lg hover:bg-sky-100"
                           >
                             Set Target
                           </button>
@@ -407,18 +486,23 @@ export function TechniciansPanel({
 
       {/* Customer Details for Selected Technician */}
       {activeTech && (
-        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h3 className="font-display text-base font-semibold text-slate-900">
-                {activeTech.technicianName} · Assigned Customer Details
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5 font-mono-tabular">
-                {activeTech.callsDoneTotal} calls done · {activeTech.callsLeftAssigned} calls left · {activeTech.callsDoneToday} done on {formatDisplayDate(selectedDate)}
-              </p>
+        <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#0B1220] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
+                {getInitials(activeTech.technicianName)}
+              </div>
+              <div>
+                <h3 className="font-display text-base font-semibold text-slate-900">
+                  {activeTech.technicianName} · Assigned Customer Details
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 font-mono-tabular">
+                  {activeTech.callsDoneTotal} calls done · {activeTech.callsLeftAssigned} calls left · {activeTech.callsDoneToday} done on {formatDisplayDate(selectedDate)}
+                </p>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
               {(
                 [
                   ['all', `All (${activeTech.customers.length})`],
@@ -431,7 +515,7 @@ export function TechniciansPanel({
                   key={tabKey}
                   type="button"
                   onClick={() => setCustomerTab(tabKey)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                     customerTab === tabKey
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
@@ -451,13 +535,13 @@ export function TechniciansPanel({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500">
-                    <th className="py-3 px-4">Customer Details</th>
-                    <th className="py-3 px-4">Year</th>
-                    <th className="py-3 px-4">1st Service</th>
-                    <th className="py-3 px-4">2nd Service</th>
-                    <th className="py-3 px-4">Done / Left</th>
-                    <th className="py-3 px-4 text-right">Modify / Delete</th>
+                  <tr className="bg-slate-50/90 border-b border-slate-200 text-slate-600 font-semibold">
+                    <th className="py-3.5 px-4">Customer Details</th>
+                    <th className="py-3.5 px-4">Year</th>
+                    <th className="py-3.5 px-4">1st Service</th>
+                    <th className="py-3.5 px-4">2nd Service</th>
+                    <th className="py-3.5 px-4">Done / Left</th>
+                    <th className="py-3.5 px-4 text-right">Modify / Delete</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -466,9 +550,9 @@ export function TechniciansPanel({
                     const s1Busy = busyKey === `${r.id}-1`;
                     const s2Busy = busyKey === `${r.id}-2`;
                     return (
-                      <tr key={r.id} className="hover:bg-slate-50/70">
-                        <td className="py-3 px-4">
-                          <div className="font-medium text-slate-900">
+                      <tr key={r.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-3.5 px-4">
+                          <div className="font-semibold text-slate-900">
                             {r.customerName}
                           </div>
                           <div className="text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
@@ -488,11 +572,11 @@ export function TechniciansPanel({
                           </div>
                         </td>
 
-                        <td className="py-3 px-4 font-mono-tabular text-slate-700">
+                        <td className="py-3.5 px-4 font-mono-tabular text-slate-700">
                           {r.year}
                         </td>
 
-                        <td className="py-3 px-4">
+                        <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2">
                             <span
                               className={`font-mono-tabular font-medium ${
@@ -509,14 +593,14 @@ export function TechniciansPanel({
                               type="button"
                               disabled={s1Busy}
                               onClick={() => handleToggle(r, 1, r.service1Done)}
-                              className="px-2 py-0.5 text-[11px] font-medium rounded border border-slate-200 text-slate-700 hover:bg-slate-100"
+                              className="px-2 py-0.5 text-[11px] font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                             >
                               {s1Busy ? '...' : r.service1Done ? 'Undo' : 'Done'}
                             </button>
                           </div>
                         </td>
 
-                        <td className="py-3 px-4">
+                        <td className="py-3.5 px-4">
                           {r.year === '2026' ? (
                             <span className="text-slate-400">N/A (1-service)</span>
                           ) : (
@@ -536,7 +620,7 @@ export function TechniciansPanel({
                                 type="button"
                                 disabled={s2Busy}
                                 onClick={() => handleToggle(r, 2, r.service2Done)}
-                                className="px-2 py-0.5 text-[11px] font-medium rounded border border-slate-200 text-slate-700 hover:bg-slate-100"
+                                className="px-2 py-0.5 text-[11px] font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                               >
                                 {s2Busy ? '...' : r.service2Done ? 'Undo' : 'Done'}
                               </button>
@@ -544,7 +628,7 @@ export function TechniciansPanel({
                           )}
                         </td>
 
-                        <td className="py-3 px-4 font-mono-tabular font-medium">
+                        <td className="py-3.5 px-4 font-mono-tabular font-medium">
                           <span
                             className={
                               st.pendingCount > 0
@@ -557,12 +641,12 @@ export function TechniciansPanel({
                           </span>
                         </td>
 
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right">
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => onEditCustomer(r)}
-                              className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
                               aria-label={`Modify ${r.customerName}`}
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -574,7 +658,7 @@ export function TechniciansPanel({
                                   await onDeleteCustomer(r);
                                   setConfirmDeleteCustomerId(null);
                                 }}
-                                className="px-2 py-1 text-[11px] font-medium text-white bg-rose-700 rounded hover:bg-rose-800"
+                                className="px-2.5 py-1 text-[11px] font-medium text-white bg-rose-700 rounded-lg hover:bg-rose-800"
                               >
                                 Confirm
                               </button>
@@ -582,7 +666,7 @@ export function TechniciansPanel({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteCustomerId(r.id)}
-                                className="p-1.5 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50"
+                                className="p-2 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50"
                                 aria-label={`Delete ${r.customerName}`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

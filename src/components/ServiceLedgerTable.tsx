@@ -7,6 +7,7 @@ import {
   Search,
   Trash2,
   Undo2,
+  X,
 } from 'lucide-react';
 import { computeRecordStatus, formatDisplayDate, getTodayISO } from '../lib/analytics';
 import { ServiceRecord, ServiceYear, StatusFilter } from '../types/service';
@@ -65,8 +66,12 @@ export function ServiceLedgerTable({
     let pending = 0;
     let partial = 0;
     let completed = 0;
+    let servicesDone = 0;
+    let servicesTotal = 0;
     for (const r of cohortRecords) {
       const st = computeRecordStatus(r);
+      servicesDone += st.completedCount;
+      servicesTotal += r.requiredServices;
       if (st.statusCategory === 'completed') completed += 1;
       else if (st.statusCategory === 'partial') partial += 1;
       else pending += 1;
@@ -77,6 +82,10 @@ export function ServiceLedgerTable({
       partial,
       completed,
       anyPending: pending + partial,
+      servicesDone,
+      servicesTotal,
+      servicesPending: servicesTotal - servicesDone,
+      pct: servicesTotal > 0 ? Math.round((servicesDone / servicesTotal) * 100) : 0,
     };
   }, [cohortRecords]);
 
@@ -134,15 +143,55 @@ export function ServiceLedgerTable({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-4">
+    <div className="space-y-5">
+      {/* Cohort Summary Strip */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-2 lg:grid-cols-5 gap-4 items-center">
+        <div>
+          <div className="text-xs text-slate-500">
+            {year === '2025' ? '2025 Customers (2x)' : '2026 Customers (1x)'}
+          </div>
+          <div className="font-display text-2xl font-bold text-slate-900 font-mono-tabular mt-0.5">
+            {counts.all}
+          </div>
+        </div>
+        <div>
+          <div className="text-xs text-slate-500">Services Done</div>
+          <div className="font-display text-2xl font-bold text-emerald-700 font-mono-tabular mt-0.5">
+            {counts.servicesDone}
+          </div>
+        </div>
+        <div>
+          <div className="text-xs text-slate-500">Services Pending</div>
+          <div className="font-display text-2xl font-bold text-rose-700 font-mono-tabular mt-0.5">
+            {counts.servicesPending}
+          </div>
+        </div>
+        <div className="col-span-2 space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium text-slate-700">
+              {year} Schedule Completion
+            </span>
+            <span className="font-mono-tabular font-semibold text-slate-900">
+              {counts.pct}% ({counts.servicesDone}/{counts.servicesTotal})
+            </span>
+          </div>
+          <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-emerald-600 rounded-full transition-all"
+              style={{ width: `${counts.pct}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Filter & Action Toolbar */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
             <button
               type="button"
               onClick={() => onStatusFilterChange('all')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                 statusFilter === 'all'
                   ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -153,7 +202,7 @@ export function ServiceLedgerTable({
             <button
               type="button"
               onClick={() => onStatusFilterChange('pending')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                 statusFilter === 'pending'
                   ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -167,7 +216,7 @@ export function ServiceLedgerTable({
               <button
                 type="button"
                 onClick={() => onStatusFilterChange('partial')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                   statusFilter === 'partial'
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -179,7 +228,7 @@ export function ServiceLedgerTable({
             <button
               type="button"
               onClick={() => onStatusFilterChange('completed')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                 statusFilter === 'completed'
                   ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -189,7 +238,7 @@ export function ServiceLedgerTable({
             </button>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <div className="flex items-center gap-2 text-xs text-slate-600">
               <span className="whitespace-nowrap">Quick-mark Date:</span>
               <input
@@ -243,7 +292,7 @@ export function ServiceLedgerTable({
             <button
               type="button"
               onClick={() => onAddNew(year)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#0B1220] rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               Add {year} Customer
@@ -259,14 +308,24 @@ export function ServiceLedgerTable({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={`Search ${year} customers by name, code, phone, technician, or unit...`}
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-700"
+              className="w-full pl-9 pr-8 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-700"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                aria-label="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <select
             value={techFilter}
             onChange={(e) => setTechFilter(e.target.value)}
-            className="px-2.5 py-2 text-xs border border-slate-200 rounded-lg bg-white text-slate-700"
+            className="px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white text-slate-700"
           >
             <option value="all">All Technicians</option>
             <option value="__unassigned__">Unassigned</option>
@@ -299,7 +358,7 @@ export function ServiceLedgerTable({
                   setTechFilter('all');
                   onStatusFilterChange('all');
                 }}
-                className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 underline"
+                className="px-2.5 py-1.5 text-xs font-medium text-sky-700 hover:text-sky-900 underline"
               >
                 Reset
               </button>
@@ -309,9 +368,9 @@ export function ServiceLedgerTable({
       </div>
 
       {/* Data Table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-10 text-center space-y-2">
+          <div className="p-12 text-center space-y-2">
             <p className="text-sm font-medium text-slate-800">
               No {year} records match the current filter
             </p>
@@ -323,23 +382,23 @@ export function ServiceLedgerTable({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-500">
-                  <th className="py-3 px-4">Customer &amp; Unit</th>
-                  <th className="py-3 px-4">Technician</th>
+                <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-semibold text-slate-600">
+                  <th className="py-3.5 px-4">Customer &amp; Unit</th>
+                  <th className="py-3.5 px-4">Technician</th>
                   {year === '2025' ? (
                     <>
-                      <th className="py-3 px-4">1st Service</th>
-                      <th className="py-3 px-4">2nd Service</th>
-                      <th className="py-3 px-4">Progress (Out of 2)</th>
+                      <th className="py-3.5 px-4">1st Service</th>
+                      <th className="py-3.5 px-4">2nd Service</th>
+                      <th className="py-3.5 px-4">Progress (Out of 2)</th>
                     </>
                   ) : (
                     <>
-                      <th className="py-3 px-4">2026 Service Status</th>
-                      <th className="py-3 px-4">Completed Date</th>
+                      <th className="py-3.5 px-4">2026 Service Status</th>
+                      <th className="py-3.5 px-4">Completed Date</th>
                     </>
                   )}
-                  <th className="py-3 px-4">Notes</th>
-                  <th className="py-3 px-4 text-right">Modify / Delete</th>
+                  <th className="py-3.5 px-4">Notes</th>
+                  <th className="py-3.5 px-4 text-right">Modify / Delete</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
@@ -351,10 +410,10 @@ export function ServiceLedgerTable({
                   return (
                     <tr
                       key={r.id}
-                      className="hover:bg-slate-50/70 transition-colors"
+                      className="hover:bg-slate-50/80 transition-colors"
                     >
-                      <td className="py-3 px-4">
-                        <div className="font-medium text-slate-900">
+                      <td className="py-3.5 px-4">
+                        <div className="font-semibold text-slate-900">
                           {r.customerName}
                         </div>
                         <div className="text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
@@ -374,7 +433,7 @@ export function ServiceLedgerTable({
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
                         {r.technicianName || (
                           <span className="text-slate-400">Unassigned</span>
                         )}
@@ -382,7 +441,7 @@ export function ServiceLedgerTable({
 
                       {year === '2025' ? (
                         <>
-                          <td className="py-3 px-4">
+                          <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2.5">
                               {r.service1Done ? (
                                 <span className="inline-flex items-center gap-1 text-emerald-700 font-medium font-mono-tabular">
@@ -399,14 +458,14 @@ export function ServiceLedgerTable({
                                 type="button"
                                 disabled={s1Busy}
                                 onClick={() => handleToggle(r, 1, r.service1Done)}
-                                className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-50 whitespace-nowrap"
+                                className="px-2.5 py-1 text-[11px] font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 whitespace-nowrap"
                               >
                                 {s1Busy ? '...' : r.service1Done ? 'Undo' : 'Mark Done'}
                               </button>
                             </div>
                           </td>
 
-                          <td className="py-3 px-4">
+                          <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2.5">
                               {r.service2Done ? (
                                 <span className="inline-flex items-center gap-1 text-emerald-700 font-medium font-mono-tabular">
@@ -423,30 +482,44 @@ export function ServiceLedgerTable({
                                 type="button"
                                 disabled={s2Busy}
                                 onClick={() => handleToggle(r, 2, r.service2Done)}
-                                className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-50 whitespace-nowrap"
+                                className="px-2.5 py-1 text-[11px] font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 whitespace-nowrap"
                               >
                                 {s2Busy ? '...' : r.service2Done ? 'Undo' : 'Mark Done'}
                               </button>
                             </div>
                           </td>
 
-                          <td className="py-3 px-4">
-                            <div
-                              className={`font-medium font-mono-tabular ${
-                                st.statusCategory === 'completed'
-                                  ? 'text-emerald-700'
-                                  : st.statusCategory === 'partial'
-                                    ? 'text-amber-700'
-                                    : 'text-rose-700'
-                              }`}
-                            >
-                              {st.completedCount}/2 Done · {st.pendingCount} Pending
+                          <td className="py-3.5 px-4">
+                            <div className="space-y-1.5 min-w-[130px]">
+                              <div
+                                className={`font-medium font-mono-tabular ${
+                                  st.statusCategory === 'completed'
+                                    ? 'text-emerald-700'
+                                    : st.statusCategory === 'partial'
+                                      ? 'text-amber-700'
+                                      : 'text-rose-700'
+                                }`}
+                              >
+                                {st.completedCount}/2 Done · {st.pendingCount} Left
+                              </div>
+                              <div className="grid grid-cols-2 gap-1 w-24">
+                                <div
+                                  className={`h-1.5 rounded-full ${
+                                    r.service1Done ? 'bg-emerald-600' : 'bg-slate-200'
+                                  }`}
+                                />
+                                <div
+                                  className={`h-1.5 rounded-full ${
+                                    r.service2Done ? 'bg-emerald-600' : 'bg-slate-200'
+                                  }`}
+                                />
+                              </div>
                             </div>
                           </td>
                         </>
                       ) : (
                         <>
-                          <td className="py-3 px-4">
+                          <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2.5">
                               {r.service1Done ? (
                                 <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
@@ -463,7 +536,7 @@ export function ServiceLedgerTable({
                                 type="button"
                                 disabled={s1Busy}
                                 onClick={() => handleToggle(r, 1, r.service1Done)}
-                                className="px-2 py-1 text-[11px] font-medium rounded border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-50 whitespace-nowrap"
+                                className="px-2.5 py-1 text-[11px] font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 whitespace-nowrap"
                               >
                                 {s1Busy ? (
                                   '...'
@@ -479,22 +552,22 @@ export function ServiceLedgerTable({
                             </div>
                           </td>
 
-                          <td className="py-3 px-4 font-mono-tabular text-slate-700">
+                          <td className="py-3.5 px-4 font-mono-tabular text-slate-700">
                             {r.service1Done ? formatDisplayDate(r.service1Date) : '—'}
                           </td>
                         </>
                       )}
 
-                      <td className="py-3 px-4 text-slate-500 max-w-[180px] truncate">
+                      <td className="py-3.5 px-4 text-slate-500 max-w-[180px] truncate">
                         {r.notes || '—'}
                       </td>
 
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => onEdit(r)}
-                            className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                             aria-label={`Modify ${r.customerName}`}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -506,7 +579,7 @@ export function ServiceLedgerTable({
                                 await onDelete(r);
                                 setConfirmDeleteId(null);
                               }}
-                              className="px-2 py-1 text-[11px] font-medium text-white bg-rose-700 rounded hover:bg-rose-800"
+                              className="px-2.5 py-1 text-[11px] font-medium text-white bg-rose-700 rounded-lg hover:bg-rose-800"
                             >
                               Confirm
                             </button>
@@ -514,7 +587,7 @@ export function ServiceLedgerTable({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(r.id)}
-                              className="p-1.5 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+                              className="p-2 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition-colors"
                               aria-label={`Delete ${r.customerName}`}
                             >
                               <Trash2 className="w-3.5 h-3.5" />

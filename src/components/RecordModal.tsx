@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { CalendarDays, UserCheck, X } from 'lucide-react';
 import { getTodayISO } from '../lib/analytics';
 import { ManualRecordInput } from '../lib/serviceStore';
 import { ServiceRecord, ServiceYear } from '../types/service';
@@ -112,16 +112,25 @@ export function RecordModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-      <div className="bg-white border border-slate-200 rounded-xl w-full max-w-lg overflow-hidden max-h-[92vh] overflow-y-auto">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 className="font-display text-base font-semibold text-slate-900">
-            {editingRecord ? 'Modify Customer Service Record' : 'Add Customer Service Record'}
-          </h3>
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-lg overflow-hidden max-h-[92vh] overflow-y-auto shadow-xl">
+        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/60 flex items-center justify-between">
+          <div>
+            <h3 className="font-display text-base font-semibold text-slate-900">
+              {editingRecord
+                ? 'Modify Customer Service Record'
+                : 'Add Customer Service Record'}
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {year === '2025'
+                ? '2025 schedule tracks 2 services (1st & 2nd)'
+                : '2026 schedule tracks 1 annual service'}
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -135,22 +144,22 @@ export function RecordModal({
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
                 Service Year Cohort
               </label>
               <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
                 <button
                   type="button"
                   onClick={() => setYear('2025')}
-                  className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  className={`py-2 text-xs font-medium rounded-md transition-colors ${
                     year === '2025'
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  2025 (2 Services)
+                  2025 (2x)
                 </button>
                 <button
                   type="button"
@@ -159,19 +168,19 @@ export function RecordModal({
                     setService2Done(false);
                     setService2Date('');
                   }}
-                  className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  className={`py-2 text-xs font-medium rounded-md transition-colors ${
                     year === '2026'
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  2026 (1 Service)
+                  2026 (1x)
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
                 Customer Code / ID
               </label>
               <input
@@ -186,7 +195,7 @@ export function RecordModal({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Customer / Party Name *
             </label>
             <input
@@ -200,9 +209,9 @@ export function RecordModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
                 Contact / Mobile
               </label>
               <input
@@ -215,8 +224,11 @@ export function RecordModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Assigned Technician
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                <span className="inline-flex items-center gap-1.5">
+                  <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                  Assigned Technician
+                </span>
               </label>
               <input
                 type="text"
@@ -236,7 +248,7 @@ export function RecordModal({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Unit / Location / Machine
             </label>
             <input
@@ -249,9 +261,14 @@ export function RecordModal({
             />
           </div>
 
-          <div className="pt-2 border-t border-slate-100 space-y-3">
-            <div className="flex items-center justify-between gap-4">
-              <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer">
+          <div className="pt-3 border-t border-slate-200 space-y-3">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+              <CalendarDays className="w-3.5 h-3.5 text-slate-400" />
+              Service Completion &amp; Dates
+            </div>
+
+            <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-800">
                 <input
                   type="checkbox"
                   checked={service1Done}
@@ -261,7 +278,7 @@ export function RecordModal({
                     if (checked && !service1Date) setService1Date(getTodayISO());
                     if (!checked) setService1Date('');
                   }}
-                  className="rounded border-slate-300 text-sky-700 focus:ring-sky-700"
+                  className="w-4 h-4 rounded border-slate-300 text-sky-700 focus:ring-sky-700"
                 />
                 {year === '2025' ? '1st Service Completed' : '2026 Service Completed'}
               </label>
@@ -270,13 +287,13 @@ export function RecordModal({
                 value={service1Date}
                 disabled={!service1Done}
                 onChange={(e) => setService1Date(e.target.value)}
-                className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg disabled:bg-slate-50 disabled:text-slate-400 font-mono-tabular"
+                className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white disabled:bg-slate-100 disabled:text-slate-400 font-mono-tabular"
               />
             </div>
 
             {year === '2025' && (
-              <div className="flex items-center justify-between gap-4">
-                <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer">
+              <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+                <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-800">
                   <input
                     type="checkbox"
                     checked={service2Done}
@@ -286,7 +303,7 @@ export function RecordModal({
                       if (checked && !service2Date) setService2Date(getTodayISO());
                       if (!checked) setService2Date('');
                     }}
-                    className="rounded border-slate-300 text-sky-700 focus:ring-sky-700"
+                    className="w-4 h-4 rounded border-slate-300 text-sky-700 focus:ring-sky-700"
                   />
                   2nd Service Completed
                 </label>
@@ -295,14 +312,14 @@ export function RecordModal({
                   value={service2Date}
                   disabled={!service2Done}
                   onChange={(e) => setService2Date(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg disabled:bg-slate-50 disabled:text-slate-400 font-mono-tabular"
+                  className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white disabled:bg-slate-100 disabled:text-slate-400 font-mono-tabular"
                 />
               </div>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Notes / Remarks
             </label>
             <input
@@ -315,7 +332,7 @@ export function RecordModal({
             />
           </div>
 
-          <div className="pt-2 flex items-center justify-end gap-3">
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
@@ -326,7 +343,7 @@ export function RecordModal({
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-60 transition-colors"
+              className="px-5 py-2 text-xs font-semibold text-white bg-[#0B1220] rounded-lg hover:bg-slate-800 disabled:opacity-60 transition-colors"
             >
               {saving ? 'Saving...' : editingRecord ? 'Save Changes' : 'Add Record'}
             </button>

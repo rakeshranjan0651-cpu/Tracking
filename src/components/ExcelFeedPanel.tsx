@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -43,6 +43,7 @@ export function ExcelFeedPanel({
   const [feedDate, setFeedDate] = useState<string>(getTodayISO());
   const [syncMode, setSyncMode] = useState<'merge' | 'replace'>('merge');
   const [showMapper, setShowMapper] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [parsingError, setParsingError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
@@ -73,7 +74,9 @@ export function ExcelFeedPanel({
       setLayout(wb.detectedLayout);
       setMapping(wb.mapping);
     } catch (err) {
-      setParsingError(err instanceof Error ? err.message : 'Failed to switch sheet.');
+      setParsingError(
+        err instanceof Error ? err.message : 'Failed to switch sheet.'
+      );
     }
   };
 
@@ -105,7 +108,9 @@ export function ExcelFeedPanel({
       if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err) {
       setParsingError(
-        err instanceof Error ? err.message : 'Failed to save Excel feed to database.'
+        err instanceof Error
+          ? err.message
+          : 'Failed to save Excel feed to database.'
       );
     } finally {
       setApplying(false);
@@ -118,21 +123,64 @@ export function ExcelFeedPanel({
 
   return (
     <div className="space-y-6">
+      {/* Guided 3-Step Workflow Header */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="flex items-start gap-3">
+          <span className="font-mono-tabular text-xs font-bold text-slate-900 bg-slate-100 w-6 h-6 rounded-md flex items-center justify-center shrink-0">
+            01
+          </span>
+          <div>
+            <div className="text-xs font-semibold text-slate-900">
+              Upload Daily Excel Sheet
+            </div>
+            <div className="text-[11px] text-slate-500 mt-0.5">
+              Drop any .xlsx, .xls, or .csv sheet (Master or Daily Log format)
+            </div>
+          </div>
+        </div>
+        <div className="flex items-start gap-3">
+          <span className="font-mono-tabular text-xs font-bold text-slate-900 bg-slate-100 w-6 h-6 rounded-md flex items-center justify-center shrink-0">
+            02
+          </span>
+          <div>
+            <div className="text-xs font-semibold text-slate-900">
+              Preview Auto-Merge Diff
+            </div>
+            <div className="text-[11px] text-slate-500 mt-0.5">
+              Verify new customers, updates, and 2025/2026 service dates
+            </div>
+          </div>
+        </div>
+        <div className="flex items-start gap-3">
+          <span className="font-mono-tabular text-xs font-bold text-slate-900 bg-slate-100 w-6 h-6 rounded-md flex items-center justify-center shrink-0">
+            03
+          </span>
+          <div>
+            <div className="text-xs font-semibold text-slate-900">
+              Auto-Update Dashboard
+            </div>
+            <div className="text-[11px] text-slate-500 mt-0.5">
+              Pending counts, today&apos;s calls, and technician targets update instantly
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Upload Dropzone Card */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+      <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
               Daily Excel Feed &amp; Auto-Reconciliation
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Upload your daily .xlsx, .xls, or .csv sheet to auto-update 2025 (1st &amp; 2nd) and 2026 service completions
+              Existing completion dates stay intact when merging daily logs
             </p>
           </div>
           <button
             type="button"
             onClick={downloadSampleTemplate}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             Download Excel Template
@@ -140,27 +188,36 @@ export function ExcelFeedPanel({
         </div>
 
         {successBanner && (
-          <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2.5">
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2.5">
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />
             <span>{successBanner}</span>
           </div>
         )}
 
         {parsingError && (
-          <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2.5">
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2.5">
             <AlertCircle className="w-4 h-4 shrink-0 text-rose-700" />
             <span>{parsingError}</span>
           </div>
         )}
 
         <div
-          onDragOver={(e) => e.preventDefault()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
           onDrop={(e) => {
             e.preventDefault();
+            setIsDragging(false);
             const f = e.dataTransfer.files?.[0];
             if (f) handleFileSelected(f);
           }}
-          className="border border-dashed border-slate-300 rounded-xl p-8 text-center bg-slate-50/50 hover:bg-slate-50 transition-colors"
+          className={`border-2 border-dashed rounded-2xl p-10 text-center transition-colors ${
+            isDragging
+              ? 'border-sky-600 bg-sky-50/70'
+              : 'border-slate-300 bg-slate-50/60 hover:bg-slate-50'
+          }`}
         >
           <input
             ref={fileInputRef}
@@ -173,26 +230,26 @@ export function ExcelFeedPanel({
             className="hidden"
             id="excel-file-input"
           />
-          <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center mx-auto mb-3">
+          <div className="w-12 h-12 rounded-xl bg-[#0B1220] text-sky-400 flex items-center justify-center mx-auto mb-3.5">
             <Upload className="w-5 h-5" />
           </div>
           <div className="text-sm font-medium text-slate-900">
             Drop today&apos;s Excel file here, or{' '}
             <label
               htmlFor="excel-file-input"
-              className="text-sky-700 hover:text-sky-900 underline cursor-pointer"
+              className="text-sky-700 hover:text-sky-900 underline cursor-pointer font-semibold"
             >
               browse from computer
             </label>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Supports Master sheets (1st/2nd Service columns) and Daily Log sheets (Service Slot + Date)
+          <p className="text-xs text-slate-500 mt-1.5">
+            Supports Master sheets (1st/2nd Service columns) and Daily Log sheets (Service Slot + Date + Technician)
           </p>
         </div>
 
         {/* Parsed Workbook Preview & Controls */}
         {parsed && mapping && preview && (
-          <div className="pt-4 border-t border-slate-200 space-y-5">
+          <div className="pt-5 border-t border-slate-200 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2.5 text-xs">
                 <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
@@ -215,7 +272,6 @@ export function ExcelFeedPanel({
               </button>
             </div>
 
-            {/* Configuration Controls */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {parsed.sheetNames.length > 1 && (
                 <div>
@@ -225,7 +281,7 @@ export function ExcelFeedPanel({
                   <select
                     value={parsed.selectedSheet}
                     onChange={(e) => handleSheetChange(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                    className="w-full px-2.5 py-2 text-xs border border-slate-200 rounded-lg bg-white"
                   >
                     {parsed.sheetNames.map((name) => (
                       <option key={name} value={name}>
@@ -244,7 +300,7 @@ export function ExcelFeedPanel({
                   type="date"
                   value={feedDate}
                   onChange={(e) => setFeedDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg font-mono-tabular"
+                  className="w-full px-2.5 py-2 text-xs border border-slate-200 rounded-lg font-mono-tabular"
                 />
               </div>
 
@@ -255,7 +311,7 @@ export function ExcelFeedPanel({
                 <select
                   value={defaultYear}
                   onChange={(e) => setDefaultYear(e.target.value as ServiceYear)}
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                  className="w-full px-2.5 py-2 text-xs border border-slate-200 rounded-lg bg-white"
                 >
                   <option value="2025">2025 (2 Services)</option>
                   <option value="2026">2026 (1 Service)</option>
@@ -269,7 +325,7 @@ export function ExcelFeedPanel({
                 <select
                   value={layout}
                   onChange={(e) => setLayout(e.target.value as ExcelSheetLayout)}
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                  className="w-full px-2.5 py-2 text-xs border border-slate-200 rounded-lg bg-white"
                 >
                   <option value="master">Master Sheet (1st &amp; 2nd cols)</option>
                   <option value="daily-log">Daily Log (Slot + Date cols)</option>
@@ -285,7 +341,7 @@ export function ExcelFeedPanel({
                   onChange={(e) =>
                     setSyncMode(e.target.value as 'merge' | 'replace')
                   }
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                  className="w-full px-2.5 py-2 text-xs border border-slate-200 rounded-lg bg-white"
                 >
                   <option value="merge">Daily Merge (Keep existing)</option>
                   <option value="replace">Full Replace (Overwrite all)</option>
@@ -293,9 +349,8 @@ export function ExcelFeedPanel({
               </div>
             </div>
 
-            {/* Optional Column Mapper */}
             {showMapper && (
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {(
                   [
                     ['customerName', 'Customer Name *'],
@@ -326,7 +381,7 @@ export function ExcelFeedPanel({
                     <select
                       value={mapping[field]}
                       onChange={(e) => updateMapField(field, e.target.value)}
-                      className="w-full px-2 py-1.5 text-xs border border-slate-200 rounded bg-white"
+                      className="w-full px-2 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
                     >
                       <option value="">-- Not mapped --</option>
                       {parsed.headers.map((h) => (
@@ -342,44 +397,44 @@ export function ExcelFeedPanel({
 
             {/* Reconciliation Summary */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3 border border-slate-200 rounded-lg">
+              <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl">
                 <div className="text-[11px] text-slate-500">Rows Parsed</div>
-                <div className="font-display text-lg font-bold text-slate-900 font-mono-tabular">
+                <div className="font-display text-xl font-bold text-slate-900 font-mono-tabular mt-0.5">
                   {preview.totalInputRows}
                 </div>
               </div>
-              <div className="p-3 border border-slate-200 rounded-lg">
-                <div className="text-[11px] text-slate-500">New Customers</div>
-                <div className="font-display text-lg font-bold text-sky-700 font-mono-tabular">
+              <div className="p-3.5 bg-sky-50/50 border border-sky-200/80 rounded-xl">
+                <div className="text-[11px] text-slate-600">New Customers</div>
+                <div className="font-display text-xl font-bold text-sky-700 font-mono-tabular mt-0.5">
                   +{preview.insertedCount}
                 </div>
               </div>
-              <div className="p-3 border border-slate-200 rounded-lg">
-                <div className="text-[11px] text-slate-500">Existing Updated</div>
-                <div className="font-display text-lg font-bold text-amber-700 font-mono-tabular">
+              <div className="p-3.5 bg-amber-50/50 border border-amber-200/80 rounded-xl">
+                <div className="text-[11px] text-slate-600">Existing Updated</div>
+                <div className="font-display text-xl font-bold text-amber-700 font-mono-tabular mt-0.5">
                   {preview.updatedCount}
                 </div>
               </div>
-              <div className="p-3 border border-slate-200 rounded-lg">
-                <div className="text-[11px] text-slate-500">Newly Marked Done</div>
-                <div className="font-display text-lg font-bold text-emerald-700 font-mono-tabular">
+              <div className="p-3.5 bg-emerald-50/50 border border-emerald-200/80 rounded-xl">
+                <div className="text-[11px] text-slate-600">Newly Marked Done</div>
+                <div className="font-display text-xl font-bold text-emerald-700 font-mono-tabular mt-0.5">
                   +{preview.servicesMarkedDone}
                 </div>
               </div>
             </div>
 
             {preview.warnings.length > 0 && (
-              <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
                 {preview.warnings.join(' ')}
               </div>
             )}
 
             {/* Preview Table */}
             {preview.drafts.length > 0 && (
-              <div className="border border-slate-200 rounded-lg overflow-hidden">
+              <div className="border border-slate-200 rounded-xl overflow-hidden">
                 <div className="overflow-x-auto max-h-72">
                   <table className="w-full text-left border-collapse text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 sticky top-0">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold sticky top-0">
                       <tr>
                         <th className="py-2.5 px-3">Action</th>
                         <th className="py-2.5 px-3">Customer</th>
@@ -392,7 +447,7 @@ export function ExcelFeedPanel({
                     <tbody className="divide-y divide-slate-100">
                       {preview.drafts.slice(0, 20).map((d, i) => (
                         <tr key={`${d.customerCode}-${i}`}>
-                          <td className="py-2 px-3 font-medium">
+                          <td className="py-2.5 px-3 font-semibold">
                             {d.action === 'insert' ? (
                               <span className="text-sky-700">New</span>
                             ) : d.action === 'update' ? (
@@ -401,7 +456,7 @@ export function ExcelFeedPanel({
                               <span className="text-slate-400">No change</span>
                             )}
                           </td>
-                          <td className="py-2 px-3">
+                          <td className="py-2.5 px-3">
                             <span className="font-medium text-slate-900">
                               {d.customerName}
                             </span>
@@ -410,13 +465,13 @@ export function ExcelFeedPanel({
                               {d.customerCode}
                             </span>
                           </td>
-                          <td className="py-2 px-3 text-slate-700">
+                          <td className="py-2.5 px-3 text-slate-700">
                             {d.technicianName || '—'}
                           </td>
-                          <td className="py-2 px-3 font-mono-tabular text-slate-700">
+                          <td className="py-2.5 px-3 font-mono-tabular text-slate-700">
                             {d.year}
                           </td>
-                          <td className="py-2 px-3 font-mono-tabular">
+                          <td className="py-2.5 px-3 font-mono-tabular">
                             {d.service1Done ? (
                               <span className="text-emerald-700">
                                 Done ({formatDisplayDate(d.service1Date)})
@@ -425,7 +480,7 @@ export function ExcelFeedPanel({
                               <span className="text-rose-700">Pending</span>
                             )}
                           </td>
-                          <td className="py-2 px-3 font-mono-tabular">
+                          <td className="py-2.5 px-3 font-mono-tabular">
                             {d.year === '2026' ? (
                               <span className="text-slate-400">N/A (1-service)</span>
                             ) : d.service2Done ? (
@@ -466,7 +521,7 @@ export function ExcelFeedPanel({
                 type="button"
                 disabled={applying || preview.drafts.length === 0}
                 onClick={handleCommit}
-                className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-50 transition-colors"
+                className="px-5 py-2 text-xs font-semibold text-white bg-[#0B1220] rounded-lg hover:bg-slate-800 disabled:opacity-50 transition-colors"
               >
                 {applying
                   ? 'Updating Dashboard...'
@@ -478,7 +533,7 @@ export function ExcelFeedPanel({
       </section>
 
       {/* Daily Upload History */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h3 className="font-display text-sm font-semibold text-slate-900">
@@ -501,36 +556,36 @@ export function ExcelFeedPanel({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500">
-                  <th className="py-2.5 px-4">Feed Date</th>
-                  <th className="py-2.5 px-4">File Name</th>
-                  <th className="py-2.5 px-4">Mode</th>
-                  <th className="py-2.5 px-4 text-right">Rows</th>
-                  <th className="py-2.5 px-4 text-right">New</th>
-                  <th className="py-2.5 px-4 text-right">Updated</th>
-                  <th className="py-2.5 px-4 text-right">Services Marked Done</th>
+                <tr className="bg-slate-50/90 border-b border-slate-200 text-slate-600 font-semibold">
+                  <th className="py-3 px-4">Feed Date</th>
+                  <th className="py-3 px-4">File Name</th>
+                  <th className="py-3 px-4">Mode</th>
+                  <th className="py-3 px-4 text-right">Rows</th>
+                  <th className="py-3 px-4 text-right">New</th>
+                  <th className="py-3 px-4 text-right">Updated</th>
+                  <th className="py-3 px-4 text-right">Services Marked Done</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {batches.map((b) => (
-                  <tr key={b.id} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 px-4 font-mono-tabular text-slate-900 font-medium">
+                  <tr key={b.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-3 px-4 font-mono-tabular text-slate-900 font-medium">
                       {formatDisplayDate(b.uploadDate)}
                     </td>
-                    <td className="py-2.5 px-4 text-slate-700">{b.fileName}</td>
-                    <td className="py-2.5 px-4 text-slate-600 capitalize">
+                    <td className="py-3 px-4 text-slate-700">{b.fileName}</td>
+                    <td className="py-3 px-4 text-slate-600 capitalize">
                       {b.mode}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono-tabular text-slate-700">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-slate-700">
                       {b.totalRows}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono-tabular text-sky-700">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-sky-700">
                       +{b.insertedCount}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono-tabular text-amber-700">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-amber-700">
                       {b.updatedCount}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono-tabular font-medium text-emerald-700">
+                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-700">
                       +{b.servicesMarkedDone}
                     </td>
                   </tr>

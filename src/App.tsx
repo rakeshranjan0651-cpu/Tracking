@@ -343,29 +343,46 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-[#F3F5F8] flex">
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Dark-Ink Operations Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-150 lg:translate-x-0 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#0B1220] text-slate-200 border-r border-slate-800 flex flex-col justify-between transition-transform duration-150 lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div>
-          <div className="h-16 px-5 border-b border-slate-200 flex items-center justify-between">
-            <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
-              SevaTrack 2025–26
-            </span>
+          <div className="h-16 px-5 border-b border-slate-800/90 flex items-center justify-between">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <svg
+                viewBox="0 0 28 28"
+                className="w-7 h-7 shrink-0"
+                aria-hidden="true"
+              >
+                <rect width="28" height="28" rx="7" fill="#1E293B" />
+                <path
+                  d="M8 14.5L12 18.5L20 9.5"
+                  stroke="#38BDF8"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </svg>
+              <span className="font-display text-base font-bold tracking-tight text-white whitespace-nowrap">
+                SevaTrack 2025–26
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden"
+              className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
               aria-label="Close navigation"
             >
               <X className="w-4 h-4" />
@@ -381,20 +398,24 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => handleNavigate(item.id, 'all')}
-                  className={`w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 text-xs font-medium transition-colors ${
+                  className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs font-medium transition-colors ${
                     isActive
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-slate-800/90 text-white border border-slate-700/80'
+                      : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
-                    <Icon className="w-4 h-4 shrink-0" />
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-sky-400' : 'text-slate-400'
+                      }`}
+                    />
                     {item.label}
                   </span>
                   {item.meta !== undefined && (
                     <span
                       className={`font-mono-tabular text-[11px] ${
-                        isActive ? 'text-slate-300' : 'text-slate-500'
+                        isActive ? 'text-sky-300' : 'text-slate-500'
                       }`}
                     >
                       {item.meta}
@@ -405,47 +426,54 @@ export default function App() {
             })}
           </nav>
 
-          <div className="px-4 py-3 mx-3 mt-2 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
-            <div className="text-[11px] font-medium text-slate-500">
+          <div className="px-4 py-3.5 mx-3 mt-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+            <div className="text-[11px] font-medium text-slate-400">
               Live Daily Snapshot
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-600">Calls Done Today</span>
-              <span className="font-mono-tabular font-semibold text-emerald-700">
+              <span className="text-slate-300">Calls Done Today</span>
+              <span className="font-mono-tabular font-semibold text-emerald-400">
                 {stats.todayCompletedServices}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-600">2025 Remaining</span>
-              <span className="font-mono-tabular font-semibold text-amber-700">
+              <span className="text-slate-300">2025 Remaining</span>
+              <span className="font-mono-tabular font-semibold text-amber-400">
                 {stats.pendingServices2025} / {stats.totalServices2025}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-600">2026 Remaining</span>
-              <span className="font-mono-tabular font-semibold text-rose-700">
+              <span className="text-slate-300">2026 Remaining</span>
+              <span className="font-mono-tabular font-semibold text-rose-400">
                 {stats.pendingServices2026} / {stats.totalServices2026}
               </span>
             </div>
-            <div className="pt-1 border-t border-slate-200 text-[11px] text-slate-500 font-mono-tabular">
-              Today: {formatDisplayDate(getTodayISO())}
+            <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-400 font-mono-tabular">
+              {formatDisplayDate(getTodayISO())}
             </div>
           </div>
         </div>
 
-        <div className="p-4 border-t border-slate-200 space-y-3">
-          <div className="min-w-0">
-            <div className="text-xs font-medium text-slate-900 truncate">
-              {user.displayName || 'Workspace Owner'}
+        <div className="p-4 border-t border-slate-800 space-y-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-slate-800 text-sky-300 font-display font-bold text-xs flex items-center justify-center shrink-0">
+              {(user.displayName || user.email || 'U')
+                .slice(0, 2)
+                .toUpperCase()}
             </div>
-            <div className="text-[11px] text-slate-500 truncate">
-              {user.email}
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-white truncate">
+                {user.displayName || 'Workspace Owner'}
+              </div>
+              <div className="text-[11px] text-slate-400 truncate">
+                {user.email}
+              </div>
             </div>
           </div>
           <button
             type="button"
             onClick={handleSignOut}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 bg-slate-900 border border-slate-800 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -455,7 +483,7 @@ export default function App() {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-6 sticky top-0 z-30">
+        <header className="h-16 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-6 flex items-center justify-between gap-6 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -501,7 +529,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleNavigate('excel-feed')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#0B1220] rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               Upload Daily Excel
@@ -509,7 +537,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 p-6 max-w-[1360px] w-full mx-auto">
+        <main className="flex-1 p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
           {loadingData && records.length === 0 && targets.length === 0 ? (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

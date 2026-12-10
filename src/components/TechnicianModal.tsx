@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Target, X } from 'lucide-react';
 import { TechnicianTargetInput } from '../lib/serviceStore';
 import { TechnicianTarget } from '../types/service';
 
@@ -82,16 +82,26 @@ export function TechnicianModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-      <div className="bg-white border border-slate-200 rounded-xl w-full max-w-md overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 className="font-display text-base font-semibold text-slate-900">
-            {editingTarget ? 'Modify Technician Target' : 'Add Technician Target'}
-          </h3>
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md overflow-hidden shadow-xl">
+        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/60 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center">
+              <Target className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-display text-base font-semibold text-slate-900">
+                {editingTarget ? 'Modify Technician Target' : 'Set Technician Target'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                Track daily &amp; 2025–26 cycle targets by name
+              </p>
+            </div>
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -106,7 +116,7 @@ export function TechnicianModal({
           )}
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Technician Name *
             </label>
             <input
@@ -121,7 +131,7 @@ export function TechnicianModal({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Phone / Contact
             </label>
             <input
@@ -135,8 +145,8 @@ export function TechnicianModal({
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
                 Daily Call Target
               </label>
               <input
@@ -145,13 +155,13 @@ export function TechnicianModal({
                 max={1000}
                 value={dailyTarget}
                 onChange={(e) => setDailyTarget(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-700 font-mono-tabular"
+                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-700 font-mono-tabular"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Total 2025–26 Target
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                2025–26 Cycle Target
               </label>
               <input
                 type="number"
@@ -159,13 +169,13 @@ export function TechnicianModal({
                 max={10000}
                 value={cycleTarget}
                 onChange={(e) => setCycleTarget(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-700 font-mono-tabular"
+                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-700 font-mono-tabular"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Zone / Notes
             </label>
             <input
@@ -178,7 +188,7 @@ export function TechnicianModal({
             />
           </div>
 
-          <div className="pt-2 flex items-center justify-end gap-3">
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
@@ -189,13 +199,13 @@ export function TechnicianModal({
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-60"
+              className="px-5 py-2 text-xs font-semibold text-white bg-[#0B1220] rounded-lg hover:bg-slate-800 disabled:opacity-60"
             >
               {saving
                 ? 'Saving...'
                 : editingTarget
                   ? 'Save Changes'
-                  : 'Create Target'}
+                  : 'Save Target'}
             </button>
           </div>
         </form>
