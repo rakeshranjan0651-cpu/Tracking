@@ -1,0 +1,225 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() <= 20 && val.matches('^(|\\d{4}-\\d{2}-\\d{2})$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidServiceRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'customerCode', 'customerName', 'contact', 'unitInfo',
+          'year', 'requiredServices', 'service1Done', 'service1Date',
+          'service2Done', 'service2Date', 'notes', 'lastUpdatedSource',
+          'lastExcelDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'customerCode', 'customerName', 'contact', 'unitInfo',
+          'year', 'requiredServices', 'service1Done', 'service1Date',
+          'service2Done', 'service2Date', 'notes', 'technicianName',
+          'lastUpdatedSource', 'lastExcelDate', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.customerCode is string && data.customerCode.size() >= 1 && data.customerCode.size() <= 60
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 140
+        && data.contact is string && data.contact.size() <= 40
+        && data.unitInfo is string && data.unitInfo.size() <= 140
+        && (
+          (data.year == '2025' && data.requiredServices == 2) ||
+          (data.year == '2026' && data.requiredServices == 1 && data.service2Done == false && data.service2Date == '')
+        )
+        && data.service1Done is bool
+        && isValidDateString(data.service1Date)
+        && data.service2Done is bool
+        && isValidDateString(data.service2Date)
+        && data.notes is string && data.notes.size() <= 300
+        && (!('technicianName' in data) || (data.technicianName is string && data.technicianName.size() <= 100))
+        && data.lastUpdatedSource in ['excel', 'manual', 'sample']
+        && isValidDateString(data.lastExcelDate)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTechnicianTarget(data) {
+      return data.keys().hasAll([
+          'ownerId', 'technicianName', 'phone', 'dailyTarget',
+          'cycleTarget', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'technicianName', 'phone', 'dailyTarget',
+          'cycleTarget', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.technicianName is string && data.technicianName.size() >= 1 && data.technicianName.size() <= 100
+        && data.phone is string && data.phone.size() <= 40
+        && data.dailyTarget is int && data.dailyTarget >= 0 && data.dailyTarget <= 1000
+        && data.cycleTarget is int && data.cycleTarget >= 0 && data.cycleTarget <= 10000
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUploadBatch(data) {
+      return data.keys().hasAll([
+          'ownerId', 'fileName', 'uploadDate', 'mode',
+          'totalRows', 'insertedCount', 'updatedCount', 'servicesMarkedDone', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'fileName', 'uploadDate', 'mode',
+          'totalRows', 'insertedCount', 'updatedCount', 'servicesMarkedDone', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && data.uploadDate is string && data.uploadDate.size() <= 20 && data.uploadDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.mode in ['merge', 'replace']
+        && data.totalRows is int && data.totalRows >= 0 && data.totalRows <= 10000
+        && data.insertedCount is int && data.insertedCount >= 0 && data.insertedCount <= 10000
+        && data.updatedCount is int && data.updatedCount >= 0 && data.updatedCount <= 10000
+        && data.servicesMarkedDone is int && data.servicesMarkedDone >= 0 && data.servicesMarkedDone <= 20000
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /serviceRecords/{recordId} {
+      allow get: if isValidId(recordId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(recordId)
+        && isVerified()
+        && isValidServiceRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(recordId)
+        && isVerified()
+        && existing().ownerId == request.auth.uid
+        && isValidServiceRecord(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Manual service completion toggle
+          (
+            incoming().lastUpdatedSource == 'manual' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'service1Done', 'service1Date', 'service2Done', 'service2Date',
+              'notes', 'technicianName', 'lastUpdatedSource', 'updatedAt'
+            ])
+          ) ||
+          // Action 2: Edit customer/unit/technician details
+          (
+            incoming().lastUpdatedSource == 'manual' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'customerCode', 'customerName', 'contact', 'unitInfo', 'year',
+              'requiredServices', 'service1Done', 'service1Date',
+              'service2Done', 'service2Date', 'notes', 'technicianName',
+              'lastUpdatedSource', 'updatedAt'
+            ])
+          ) ||
+          // Action 3: Daily Excel feed merge update
+          (
+            incoming().lastUpdatedSource == 'excel' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'customerCode', 'customerName', 'contact', 'unitInfo', 'year',
+              'requiredServices', 'service1Done', 'service1Date',
+              'service2Done', 'service2Date', 'notes', 'technicianName',
+              'lastUpdatedSource', 'lastExcelDate', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(recordId) && isVerified() && existing().ownerId == request.auth.uid;
+    }
+
+    match /technicianTargets/{targetId} {
+      allow get: if isValidId(targetId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(targetId)
+        && isVerified()
+        && isValidTechnicianTarget(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(targetId)
+        && isVerified()
+        && existing().ownerId == request.auth.uid
+        && isValidTechnicianTarget(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'technicianName', 'phone', 'dailyTarget', 'cycleTarget', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(targetId) && isVerified() && existing().ownerId == request.auth.uid;
+    }
+
+    match /uploadBatches/{batchId} {
+      allow get: if isValidId(batchId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(batchId)
+        && isVerified()
+        && isValidUploadBatch(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(batchId) && isVerified() && existing().ownerId == request.auth.uid;
+    }
+  }
+}

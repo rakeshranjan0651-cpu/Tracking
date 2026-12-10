@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated workspace owner profile",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Owner display name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Owner verified email"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile update server timestamp"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "ServiceRecord": {
+      "title": "ServiceRecord",
+      "description": "Customer/unit service tracking record for 2025 (2 services) or 2026 (1 service)",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID"
+        },
+        "customerCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Customer or unit identifier"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Customer or party name"
+        },
+        "contact": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Phone or contact number"
+        },
+        "unitInfo": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Machine, vehicle, model, or location details"
+        },
+        "year": {
+          "type": "string",
+          "enum": ["2025", "2026"],
+          "description": "Service cycle year (2025 = 2 services, 2026 = 1 service)"
+        },
+        "requiredServices": {
+          "type": "integer",
+          "enum": [1, 2],
+          "description": "Total services required in cycle (2 for 2025, 1 for 2026)"
+        },
+        "service1Done": {
+          "type": "boolean",
+          "description": "Whether 1st service is completed"
+        },
+        "service1Date": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$",
+          "description": "Completion date of 1st service in YYYY-MM-DD format"
+        },
+        "service2Done": {
+          "type": "boolean",
+          "description": "Whether 2nd service is completed (applicable to 2025)"
+        },
+        "service2Date": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$",
+          "description": "Completion date of 2nd service in YYYY-MM-DD format"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional remarks or notes"
+        },
+        "technicianName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Assigned technician name"
+        },
+        "lastUpdatedSource": {
+          "type": "string",
+          "enum": ["excel", "manual", "sample"],
+          "description": "Source of the latest update"
+        },
+        "lastExcelDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$",
+          "description": "Date of last Excel feed applied"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Record creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Record update server timestamp"
+        }
+      },
+      "required": [
+        "ownerId",
+        "customerCode",
+        "customerName",
+        "contact",
+        "unitInfo",
+        "year",
+        "requiredServices",
+        "service1Done",
+        "service1Date",
+        "service2Done",
+        "service2Date",
+        "notes",
+        "lastUpdatedSource",
+        "lastExcelDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TechnicianTarget": {
+      "title": "TechnicianTarget",
+      "description": "Daily and overall service call target for a technician by name",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID"
+        },
+        "technicianName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Technician full name"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Technician contact number"
+        },
+        "dailyTarget": {
+          "type": "integer",
+          "description": "Target service calls per day"
+        },
+        "cycleTarget": {
+          "type": "integer",
+          "description": "Overall 2025-26 target service calls"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional notes"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update server timestamp"
+        }
+      },
+      "required": [
+        "ownerId",
+        "technicianName",
+        "phone",
+        "dailyTarget",
+        "cycleTarget",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UploadBatch": {
+      "title": "UploadBatch",
+      "description": "Audit log for daily Excel feed uploads",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Uploaded Excel filename"
+        },
+        "uploadDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Date of the daily feed in YYYY-MM-DD"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["merge", "replace"],
+          "description": "Import merge mode"
+        },
+        "totalRows": {
+          "type": "integer",
+          "description": "Total rows parsed from Excel"
+        },
+        "insertedCount": {
+          "type": "integer",
+          "description": "New customer records inserted"
+        },
+        "updatedCount": {
+          "type": "integer",
+          "description": "Existing customer records updated"
+        },
+        "servicesMarkedDone": {
+          "type": "integer",
+          "description": "Total services newly marked completed in this upload"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Upload server timestamp"
+        }
+      },
+      "required": [
+        "ownerId",
+        "fileName",
+        "uploadDate",
+        "mode",
+        "totalRows",
+        "insertedCount",
+        "updatedCount",
+        "servicesMarkedDone",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile document"
+    },
+    "/serviceRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/ServiceRecord" },
+      "description": "Service schedule and completion records per customer/unit for 2025 and 2026"
+    },
+    "/technicianTargets/{targetId}": {
+      "schema": { "$ref": "#/entities/TechnicianTarget" },
+      "description": "Technician daily and cycle service call targets"
+    },
+    "/uploadBatches/{batchId}": {
+      "schema": { "$ref": "#/entities/UploadBatch" },
+      "description": "Daily Excel import logs and auto-update summaries"
+    }
+  }
+}

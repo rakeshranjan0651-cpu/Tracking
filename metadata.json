@@ -1,0 +1,6 @@
+{
+  "name": "SevaTrack 2025–26",
+  "description": "Daily Excel-fed service tracking dashboard for 2025 (2-service) and 2026 (1-service) schedules with automated completion and pending analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
