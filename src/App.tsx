@@ -4,6 +4,7 @@ import {
   CalendarCheck2,
   Download,
   FileSpreadsheet,
+  Home,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -13,7 +14,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { AuthGate } from './components/AuthGate';
+import { HomePage } from './components/HomePage';
 import { ExcelFeedPanel } from './components/ExcelFeedPanel';
 import { OverviewDashboard } from './components/OverviewDashboard';
 import { RecordModal } from './components/RecordModal';
@@ -60,6 +61,7 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [showHomePage, setShowHomePage] = useState(false);
 
   const [records, setRecords] = useState<ServiceRecord[]>([]);
   const [targets, setTargets] = useState<TechnicianTarget[]>([]);
@@ -124,6 +126,7 @@ export default function App() {
     setAuthError(null);
     try {
       await signInWithPopup(auth, googleProvider);
+      setShowHomePage(false);
     } catch (err) {
       setAuthError(
         err instanceof Error
@@ -136,6 +139,7 @@ export default function App() {
   };
 
   const handleSignOut = async () => {
+    setShowHomePage(false);
     await signOut(auth);
   };
 
@@ -283,10 +287,13 @@ export default function App() {
     );
   }
 
-  if (!user) {
+  if (!user || showHomePage) {
     return (
-      <AuthGate
+      <HomePage
+        user={user}
         onSignIn={handleSignIn}
+        onSignOut={user ? handleSignOut : undefined}
+        onEnterWorkspace={user ? () => setShowHomePage(false) : undefined}
         signingIn={signingIn}
         authError={authError}
       />
@@ -470,14 +477,27 @@ export default function App() {
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 bg-slate-900 border border-slate-800 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            Sign Out
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setShowHomePage(true);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-300 bg-slate-900 border border-slate-800 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
+            >
+              <Home className="w-3.5 h-3.5" />
+              Home Page
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-300 bg-slate-900 border border-slate-800 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Sign Out
+            </button>
+          </div>
         </div>
       </aside>
 
